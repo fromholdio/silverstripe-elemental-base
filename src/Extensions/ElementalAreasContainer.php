@@ -18,6 +18,8 @@ class ElementalAreasContainer extends Extension
 {
     private static $do_add_publish_with_blocks_action = true;
 
+    private static $do_add_publish_with_blocks_action_to_major_actions = false;
+
     private static $has_many = [
         'ContainedAreas' => EvoElementalArea::class . '.ParentContainer'
     ];
@@ -55,13 +57,21 @@ class ElementalAreasContainer extends Extension
         }
 
         $action = CustomAction::create('doPublishWithAreas', 'Publish with blocks');
-        $action->setDropUp(true);
         $action->setShouldRefresh(true);
         $action->setConfirmation('This will publish the page including all blocks, and may take a few moments longer than normal. Continue?');
-        $action->addExtraClass('btn-secondary');
         $action->setRedirectURL($this->owner->getCMSEditLink());
 
-        $actions->push($action);
+        if ($this->getOwner()->config()->get('do_add_publish_with_blocks_action_to_major_actions')
+            && ($majorActions = $actions->fieldByName('MajorActions'))
+        ) {
+            $action->addExtraClass('btn-outline-primary');
+            $action->removeExtraClass('btn-info');
+            $majorActions->push($action);
+        } else {
+            $action->addExtraClass('btn-secondary');
+            $action->setDropUp(true);
+            $actions->push($action);
+        }
     }
 
     public function doPublishWithAreas()
